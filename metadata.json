@@ -1,0 +1,5 @@
+{
+  "name": "SafeTube Guardian",
+  "description": "A professional-grade parental control application using Gemini AI to curate and filter YouTube content for children. Features real-time AI safety analysis, a secure parent dashboard, and persistent content audit logs.",
+  "requestFramePermissions": []
+}
