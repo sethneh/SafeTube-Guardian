@@ -15,11 +15,12 @@ db.exec(`
     id INTEGER PRIMARY KEY CHECK (id = 1),
     keywords TEXT DEFAULT '[]',
     categories TEXT DEFAULT '[]',
-    strict_mode INTEGER DEFAULT 1
+    strict_mode INTEGER DEFAULT 1,
+    language TEXT DEFAULT 'en'
   );
   
-  INSERT OR IGNORE INTO rules (id, keywords, categories, strict_mode) 
-  VALUES (1, '[]', '[]', 1);
+  INSERT OR IGNORE INTO rules (id, keywords, categories, strict_mode, language) 
+  VALUES (1, '[]', '[]', 1, 'en');
 
   CREATE TABLE IF NOT EXISTS allowed_videos (
     video_id TEXT PRIMARY KEY,
@@ -48,20 +49,22 @@ async function startServer() {
       ...rules,
       keywords: JSON.parse(rules.keywords),
       categories: JSON.parse(rules.categories),
-      strict_mode: !!rules.strict_mode
+      strict_mode: !!rules.strict_mode,
+      language: rules.language || 'en'
     });
   });
 
   app.post("/api/rules", (req, res) => {
-    const { keywords, categories, strict_mode } = req.body;
+    const { keywords, categories, strict_mode, language } = req.body;
     db.prepare(`
       UPDATE rules 
-      SET keywords = ?, categories = ?, strict_mode = ? 
+      SET keywords = ?, categories = ?, strict_mode = ?, language = ? 
       WHERE id = 1
     `).run(
       JSON.stringify(keywords || []),
       JSON.stringify(categories || []),
-      strict_mode ? 1 : 0
+      strict_mode ? 1 : 0,
+      language || 'en'
     );
     res.json({ success: true });
   });
@@ -108,10 +111,13 @@ async function startServer() {
     }
 
     try {
+      const rules = db.prepare("SELECT language FROM rules WHERE id = 1").get();
+      const language = rules?.language || 'en';
+
       const response = await fetch(
         `https://www.googleapis.com/youtube/v3/search?part=snippet&maxResults=10&q=${encodeURIComponent(
           q as string
-        )}&type=video&key=${apiKey}`
+        )}&type=video&relevanceLanguage=${language}&key=${apiKey}`
       );
       const data = await response.json();
       

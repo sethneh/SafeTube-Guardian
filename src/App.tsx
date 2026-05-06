@@ -19,7 +19,8 @@ import {
   ExternalLink,
   Sparkles,
   BarChart3,
-  History
+  History,
+  Languages
 } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import { GoogleGenAI } from "@google/genai";
@@ -42,6 +43,7 @@ interface Rules {
   keywords: string[];
   categories: string[];
   strict_mode: boolean;
+  language: string;
 }
 
 const API_BASE = "/api";
@@ -50,7 +52,7 @@ export default function App() {
   const [isParentMode, setIsParentMode] = useState(false);
   const [parentPassword, setParentPassword] = useState("");
   const [isAuthenticating, setIsAuthenticating] = useState(false);
-  const [rules, setRules] = useState<Rules>({ keywords: [], categories: [], strict_mode: true });
+  const [rules, setRules] = useState<Rules>({ keywords: [], categories: [], strict_mode: true, language: 'en' });
   const [allowedVideos, setAllowedVideos] = useState<Video[]>([]);
   const [blockedVideos, setBlockedVideos] = useState<BlockedVideo[]>([]);
   const [searchResults, setSearchResults] = useState<Video[]>([]);
@@ -68,6 +70,14 @@ export default function App() {
     fetchAllowedVideos();
     fetchBlockedVideos();
   }, []);
+
+  const LANGUAGES = [
+    { code: 'en', label: 'English' },
+    { code: 'es', label: 'Spanish' },
+    { code: 'fr', label: 'French' },
+    { code: 'hi', label: 'Hindi' },
+    { code: 'de', label: 'German' },
+  ];
 
   const fetchRules = async () => {
     try {
@@ -196,8 +206,10 @@ export default function App() {
         Parent Rules:
         - Allowed Keywords: ${rules.keywords.join(", ") || "None specified (be strict)"}
         - Strict Mode: ${rules.strict_mode ? "ON (Only educational/safe content)" : "OFF (General family content)"}
+        - Preferred Language: ${LANGUAGES.find(l => l.code === rules.language)?.label || "English"}
 
         Analyze the following YouTube video titles and determine if they are safe for a child under 10.
+        Additionally, prioritize content in the preferred language.
         Return a JSON array of video IDs that are SAFE.
         
         Videos:
@@ -418,6 +430,25 @@ export default function App() {
                           className="absolute top-1 w-5 h-5 bg-white rounded-full shadow-md"
                         />
                       </button>
+                    </div>
+
+                    <div className="space-y-3">
+                      <label className="text-[10px] font-bold uppercase tracking-[0.2em] text-stone-400 block">
+                        Preferred Language
+                      </label>
+                      <div className="relative group">
+                        <Languages className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-stone-400 group-focus-within:text-stone-900 transition-colors" />
+                        <select 
+                          value={rules.language}
+                          onChange={(e) => saveRules({ ...rules, language: e.target.value })}
+                          className="w-full pl-12 pr-4 py-3 text-sm rounded-xl border border-stone-200 focus:outline-none focus:ring-2 focus:ring-stone-900 bg-stone-50/50 appearance-none cursor-pointer"
+                        >
+                          {LANGUAGES.map(lang => (
+                            <option key={lang.code} value={lang.code}>{lang.label}</option>
+                          ))}
+                        </select>
+                      </div>
+                      <p className="text-[10px] text-stone-400 italic">This helps Gemini filter and YouTube prioritize specific language content.</p>
                     </div>
                   </div>
                 </section>
