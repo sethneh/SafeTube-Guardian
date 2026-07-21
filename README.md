@@ -21,9 +21,9 @@ SafeTube Guardian bridges the gap between YouTube's massive library and a parent
 - **Safety Insights**: A detailed audit log showing exactly what the AI has blocked and why.
 
 ## 🛠️ Tech Stack
-- **Frontend**: React 19, Tailwind CSS, Framer Motion (for smooth, professional animations).
+- **Frontend**: React 19, CSS
 - **Backend**: Express.js (Node.js).
-- **Database**: SQLite (via `better-sqlite3`) for reliable data persistence.
+- **Database**: SQLite for reliable data persistence.
 - **AI**: Gemini 3 Flash SDK for real-time content analysis.
 - **API**: YouTube Data API v3.
 
@@ -46,6 +46,3 @@ YOUTUBE_API_KEY="your-youtube-api-key"
 
 ## 📈 My Journey
 This project marks my first foray into building applications by "vibing" with AI. It allowed me to focus on product design, user safety logic, and high-level architecture while the AI handled the boilerplate and complex integration logic. It's a testament to how AI can empower individuals to build meaningful tools for their own lives.
-
----
-Built with ❤️ and Gemini AI.
